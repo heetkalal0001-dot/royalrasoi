@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Royal Rasoi - Menu Card</title>
+
+  <!-- ================= CSS (design part) ================= -->
+  <style>
+    /* Colours stored in variables - change them here to change the whole theme */
+    :root {
+      --red: #b22222;
+      --dark-red: #8b1a1a;
+      --orange: #ff9800;
+      --green: #2e7d32;
+      --bg: #fff8f0;
+      --text: #333;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+    }
+
+    /* ---------- Header ---------- */
+    header {
+      background: linear-gradient(135deg, var(--red), #e4572e);
+      color: white;
+      text-align: center;
+      padding: 40px 10px 45px;
+      border-bottom-left-radius: 40px;
+      border-bottom-right-radius: 40px;
+      box-shadow: 0 6px 18px rgba(178, 34, 34, 0.35);
+    }
+    header h1 { font-size: 2.8rem; letter-spacing: 1px; }
+    header p  { margin-top: 8px; font-style: italic; opacity: 0.9; }
+    header .timing {
+      display: inline-block;
+      margin-top: 16px;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 6px 18px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+    }
+
+    /* ---------- Navigation ---------- */
+    nav {
+      background-color: #333;
+      text-align: center;
+      padding: 10px;
+      position: sticky;      /* stays at the top while scrolling */
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+    }
+    nav a {
+      display: inline-block;
+      color: white;
+      text-decoration: none;
+      margin: 3px 4px;
+      padding: 7px 16px;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 0.92rem;
+      transition: background 0.2s;
+    }
+    nav a:hover  { background: rgba(255, 255, 255, 0.15); color: #ffb347; }
+    nav a.active { background: var(--orange); color: white; }
+
+    /* ---------- Menu sections ---------- */
+    main {
+      max-width: 900px;
+      margin: 20px auto;
+      padding: 0 15px 110px 15px;
+    }
+    .section-title {
+      color: var(--red);
+      border-bottom: 3px solid var(--red);
+      margin: 35px 0 15px 0;
+      padding-bottom: 6px;
+      scroll-margin-top: 70px;   /* so the nav bar doesn't hide the title */
+    }
+
+    /* One menu item row */
+    .item {
+      background: white;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 15px;
+      margin-bottom: 12px;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+      border-left: 5px solid transparent;
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    }
+    .item:hover {
+      transform: translateX(4px);
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.15);
+    }
+    .item.selected { border-left-color: var(--orange); background: #fffaf2; }
+
+    .item-info { flex: 1; }
+    .item-name  { font-weight: bold; font-size: 1.05rem; }
+    .item-desc  { font-size: 0.82rem; color: #777; margin-top: 2px; }
+    .item-price { color: var(--green); font-weight: bold; margin-top: 5px; }
+
+    /* Quantity buttons  -  0  + */
+    .qty-box { display: flex; align-items: center; gap: 10px; }
+    .qty-box button {
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 50%;
+      background-color: var(--red);
+      color: white;
+      font-size: 1.2rem;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.2s;
+    }
+    .qty-box button:hover { background-color: var(--dark-red); transform: scale(1.12); }
+    .qty-box span { min-width: 22px; text-align: center; font-weight: bold; }
+
+    /* ---------- Bottom bar with total + Place Order ---------- */
+    .order-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background-color: #333;
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 20px;
+      box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.3);
+      z-index: 15;
+    }
+    .order-bar .info { font-size: 0.95rem; }
+    .order-bar .info b { font-size: 1.25rem; color: #ffcc80; }
+    #placeOrderBtn {
+      background-color: var(--orange);
+      color: white;
+      border: none;
+      padding: 13px 28px;
+      font-size: 1rem;
+      font-weight: bold;
+      border-radius: 25px;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.2s;
+    }
+    #placeOrderBtn:hover { background-color: #e68900; transform: scale(1.06); }
+
+    /* ---------- Popup (modal) ---------- */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background-color: rgba(0, 0, 0, 0.6);
+      justify-content: center;
+      align-items: center;
+      z-index: 20;
+      padding: 15px;
+    }
+    .modal.show { display: flex; }
+    .modal-content {
+      background: white;
+      padding: 25px;
+      width: 100%;
+      max-width: 430px;
+      border-radius: 14px;
+      max-height: 92vh;
+      overflow-y: auto;
+      animation: slideUp 0.3s ease;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(40px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .modal-content h2 { margin-bottom: 12px; color: var(--red); }
+
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px dashed #ccc;
+    }
+    .total-line {
+      display: flex;
+      justify-content: space-between;
+      font-weight: bold;
+      margin: 14px 0;
+      font-size: 1.15rem;
+    }
+    .total-line span:last-child { color: var(--green); }
+
+    .modal-content label { font-size: 0.85rem; color: #555; }
+    .modal-content input {
+      width: 100%;
+      padding: 10px;
+      margin: 4px 0 12px 0;
+      border: 1px solid #aaa;
+      border-radius: 6px;
+      font-size: 0.95rem;
+    }
+    .modal-content input:focus { outline: none; border-color: var(--red); }
+
+    .error { color: #d32f2f; font-size: 0.85rem; min-height: 20px; margin-bottom: 6px; }
+
+    .btn-row { display: flex; gap: 10px; }
+    .btn-row button {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      color: white;
+    }
+    #cancelBtn  { background-color: #777; }
+    #confirmBtn { background-color: var(--green); flex: 2; }
+
+    /* Thank you screen */
+    .success { text-align: center; }
+    .success .big { font-size: 3.5rem; }
+    .success p { margin: 8px 0; color: #555; }
+    .success button {
+      margin-top: 12px;
+      background: var(--red);
+      color: white;
+      border: none;
+      padding: 11px 32px;
+      border-radius: 25px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    /* Small message at the top */
+    #toast {
+      position: fixed;
+      top: 75px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-25px);
+      background: #333;
+      color: white;
+      padding: 10px 22px;
+      border-radius: 25px;
+      font-size: 0.9rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s;
+      z-index: 30;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 480px) {
+      header h1 { font-size: 2.1rem; }
+    </style>
+</head>
+
+<!-- ================= HTML (structure part) ================= -->
+<body>
+
+  <header>
+    <h1>🍛 The Royal Rasoi</h1>
+    <p>Delicious food, served with love</p>
+    <span class="timing">🕙 Open daily: 11 AM - 11 PM</span>
+  </header>
+
+  <nav id="nav">
+    <a href="#starters" class="active">🥗 Starters</a>
+    <a href="#main">🍛 Main Course</a>
+    <a href="#chapati">🫓 Chapati</a>
+    <a href="#rice">🍚 Rice</a>
+    <a href="#drinks">🥤 Drinks</a>
+  </nav>
+
+  <!-- Menu sections are filled by JavaScript below -->
+  <main>
+    <h2 class="section-title" id="starters">🥗 Starters</h2>
+    <div id="list-starters"></div>
+
+    <h2 class="section-title" id="main">🍛 Main Course</h2>
+    <div id="list-main"></div>
+
+    <h2 class="section-title" id="chapati">🫓 Chapati</h2>
+    <div id="list-chapati"></div>
+
+    <h2 class="section-title" id="rice">🍚 Rice</h2>
+    <div id="list-rice"></div>
+
+    <h2 class="section-title" id="drinks">🥤 Drinks</h2>
+    <div id="list-drinks"></div>
+  </main>
+
+  <!-- Bottom bar: total + Place Order button -->
+  <div class="order-bar">
+    <div class="info">
+      Items: <span id="totalItems">0</span> &nbsp;|&nbsp; Total: <b>₹<span id="totalPrice">0</span></b>
+    </div>
+    <button id="placeOrderBtn">Place Order</button>
+  </div>
+
+  <!-- Order popup -->
+  <div class="modal" id="orderModal">
+    <div class="modal-content">
+
+      <!-- Step 1: check order + fill details -->
+      <div id="checkoutView">
+        <h2>Your Order</h2>
+        <div id="orderSummary"></div>
+        <div class="total-line"><span>Total</span><span>₹<span id="modalTotal">0</span></span></div>
+
+        <label>Your Name</label>
+        <input type="text" id="custName" placeholder="Enter your name">
+
+        <label>Phone Number</label>
+        <input type="tel" id="custPhone" placeholder="10 digit mobile number" maxlength="10">
+
+        <label>Table Number / Address</label>
+        <input type="text" id="custPlace" placeholder="e.g. Table 5">
+
+        <div class="error" id="errorMsg"></div>
+
+        <div class="btn-row">
+          <button id="cancelBtn">Cancel</button>
+          <button id="confirmBtn">Confirm Order</button>
+        </div>
+      </div>
+
+      <!-- Step 2: thank you message -->
+      <div id="successView" style="display:none;"></div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <!-- ================= JavaScript (working part) ================= -->
+  <script>
+    // 1) MENU DATA - to add or change a dish, just edit this list.
+    //    Every item has: name, price (in rupees) and a short description.
+    const menu = {
+      starters: [
+        { name: "Paneer Tikka",     price: 180, desc: "Smoky grilled paneer cubes with spices" },
+        { name: "Veg Spring Roll",  price: 120, desc: "Crispy rolls stuffed with fresh veggies" },
+        { name: "Hara Bhara Kebab", price: 150, desc: "Spinach and green pea patties" },
+        { name: "Crispy Corn",      price: 130, desc: "Golden fried corn with tangy masala" },
+        { name: "Paneer Pakoda", price: 110, desc: "Crunchy gram flour fritters with soft paneer" },
+        { name: "Veg Manchurian", price: 140, desc: "Fried veg balls in spicy Indo-Chinese sauce" },
+        { name: "Cheese Corn Balls", price: 160, desc: "Golden balls of cheese and sweet corn" },
+        { name: "Tomato Soup", price: 90, desc: "Hot and creamy soup served with croutons" },
+        { name: "Masala Papad", price: 40, desc: "Roasted papad topped with onion and tomato" }
+      ],
+      main: [
+        { name: "Paneer Butter Masala", price: 220, desc: "Soft paneer in rich creamy tomato gravy" },
+        { name: "Dal Tadka",            price: 160, desc: "Yellow lentils tempered with ghee and garlic" },
+        { name: "Mix Veg",              price: 170, desc: "Seasonal vegetables in homestyle masala" },
+        { name: "Kadai Paneer",         price: 230, desc: "Paneer with capsicum in spicy kadai masala" },
+        { name: "Palak Paneer", price: 210, desc: "Paneer cubes in smooth spinach gravy" },
+        { name: "Shahi Paneer", price: 240, desc: "Royal paneer curry with cashew and cream" },
+        { name: "Dal Makhani", price: 190, desc: "Slow cooked black lentils with butter and cream" },
+        { name: "Chole Masala", price: 150, desc: "Spicy chickpea curry, North Indian style" },
+        { name: "Malai Kofta", price: 225, desc: "Soft veg dumplings in rich creamy gravy" },
+        { name: "Aloo Gobi", price: 150, desc: "Potato and cauliflower dry masala" }
+      ],
+      chapati: [
+        { name: "Plain Chapati",  price: 15, desc: "Soft whole wheat chapati" },
+        { name: "Butter Chapati", price: 20, desc: "Chapati brushed with fresh butter" },
+        { name: "Tandoori Roti",  price: 25, desc: "Crisp roti baked in the tandoor" },
+        { name: "Butter Naan",    price: 40, desc: "Fluffy naan topped with butter" },
+        { name: "Garlic Naan", price: 50, desc: "Naan topped with garlic and coriander" },
+        { name: "Missi Roti", price: 30, desc: "Spiced gram flour roti" },
+        { name: "Lachha Paratha", price: 35, desc: "Flaky layered paratha" },
+        { name: "Aloo Paratha", price: 45, desc: "Paratha stuffed with spiced potato" }
+      ],
+      rice: [
+        { name: "Steamed Rice", price: 90,  desc: "Plain fluffy basmati rice" },
+        { name: "Jeera Rice",   price: 110, desc: "Basmati rice tossed with cumin" },
+        { name: "Veg Pulao",    price: 140, desc: "Lightly spiced rice with vegetables" },
+        { name: "Veg Biryani",  price: 180, desc: "Aromatic layered biryani" },
+        { name: "Veg Fried Rice", price: 150, desc: "Wok tossed rice with crunchy vegetables" },
+        { name: "Curd Rice", price: 100, desc: "Cool rice mixed with creamy curd" },
+        { name: "Dal Khichdi", price: 130, desc: "Comforting rice and lentils with ghee" },
+        { name: "Paneer Biryani", price: 220, desc: "Biryani layered with marinated paneer" }
+      ],
+      drinks: [
+        { name: "Sweet Lassi",     price: 60, desc: "Thick, chilled and creamy yogurt drink" },
+        { name: "Masala Chaas",    price: 40, desc: "Spiced buttermilk, perfect with meals" },
+        { name: "Cold Drink",      price: 40, desc: "Your choice of chilled soft drink" },
+        { name: "Fresh Lime Soda", price: 50, desc: "Sweet or salted, fizzy and refreshing" },
+        { name: "Mango Lassi", price: 70, desc: "Creamy lassi blended with ripe mango" },
+        { name: "Mango Shake", price: 80, desc: "Thick and chilled fresh mango shake" },
+        { name: "Cold Coffee", price: 90, desc: "Chilled coffee with ice cream" },
+        { name: "Masala Chai", price: 25, desc: "Hot tea brewed with ginger and spices" },
+        { name: "Jaljeera", price: 40, desc: "Tangy cumin and mint cooler" }
+      ]
+    };
+
+    // 2) CART - remembers how many of each item the customer chose
+    //    Example: { "Paneer Tikka": 2, "Dal Tadka": 1 }
+    const cart = {};
+
+    // 3) Show every section on the page
+    function showMenu() {
+      for (let section in menu) {
+        const box = document.getElementById("list-" + section);
+
+        menu[section].forEach(function (item, index) {
+          cart[item.name] = 0;                      // start with quantity 0
+          const id = section + "-" + index;         // unique id for this row
+
+          const row = document.createElement("div");
+          row.className = "item";
+          row.id = "row-" + id;
+          row.innerHTML =
+            '<div class="item-info">' +
+              '<div class="item-name">' + item.name + '</div>' +
+              '<div class="item-desc">' + item.desc + '</div>' +
+              '<div class="item-price">₹' + item.price + '</div>' +
+            '</div>' +
+            '<div class="qty-box">' +
+              '<button data-name="' + item.name + '" data-id="' + id + '" data-change="-1">-</button>' +
+              '<span id="qty-' + id + '">0</span>' +
+              '<button data-name="' + item.name + '" data-id="' + id + '" data-change="1">+</button>' +
+            '</div>';
+
+          box.appendChild(row);
+        });
+      }
+    }
+
+    // 4) Find the price of an item by its name
+    function getPrice(name) {
+      for (let section in menu) {
+        for (let i = 0; i < menu[section].length; i++) {
+          if (menu[section][i].name === name) {
+            return menu[section][i].price;
+          }
+        }
+      }
+      return 0;
+    }
+
+    // 5) Plus / minus button clicked
+    document.querySelector("main").addEventListener("click", function (e) {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+
+      const name = btn.dataset.name;
+      const id = btn.dataset.id;
+      const change = Number(btn.dataset.change);
+
+      cart[name] = cart[name] + change;
+      if (cart[name] < 0) {
+        cart[name] = 0;                // quantity can't go below 0
+      }
+
+      document.getElementById("qty-" + id).textContent = cart[name];
+      document.getElementById("row-" + id).classList.toggle("selected", cart[name] > 0);
+
+      if (change > 0) showToast(name + " added ✔");
+      updateTotal();
+    });
+
+    // 6) Calculate total items and total price
+    function getTotals() {
+      let items = 0;
+      let price = 0;
+      for (let name in cart) {
+        items = items + cart[name];
+        price = price + cart[name] * getPrice(name);
+      }
+      return { items: items, price: price };
+    }
+
+    function updateTotal() {
+      const t = getTotals();
+      document.getElementById("totalItems").textContent = t.items;
+      document.getElementById("totalPrice").textContent = t.price;
+    }
+
+    // 7) Small message at the top of the screen
+    let toastTimer;
+    function showToast(text) {
+      const toast = document.getElementById("toast");
+      toast.textContent = text;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 1300);
+    }
+
+    // 8) PLACE ORDER button -> open popup with order summary
+    document.getElementById("placeOrderBtn").onclick = function () {
+      const t = getTotals();
+      if (t.items === 0) {
+        showToast("Please add at least one item! 🍽️");
+        return;
+      }
+
+      let html = "";
+      for (let name in cart) {
+        if (cart[name] > 0) {
+          html += '<div class="summary-line"><span>' + name + ' x ' + cart[name] +
+                  '</span><span>₹' + (cart[name] * getPrice(name)) + '</span></div>';
+        }
+      }
+      document.getElementById("orderSummary").innerHTML = html;
+      document.getElementById("modalTotal").textContent = t.price;
+
+      document.getElementById("errorMsg").textContent = "";
+      document.getElementById("checkoutView").style.display = "block";
+      document.getElementById("successView").style.display = "none";
+      document.getElementById("orderModal").classList.add("show");
+    };
+
+    // 9) Cancel / close popup
+    function closeModal() {
+      document.getElementById("orderModal").classList.remove("show");
+    }
+    document.getElementById("cancelBtn").onclick = closeModal;
+    document.getElementById("orderModal").addEventListener("click", function (e) {
+      if (e.target.id === "orderModal") closeModal();    // click outside the box
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") closeModal();
+    });
+
+    // 10) CONFIRM ORDER button -> check details and show thank you
+    document.getElementById("confirmBtn").onclick = function () {
+      const name  = document.getElementById("custName").value.trim();
+      const phone = document.getElementById("custPhone").value.trim();
+      const place = document.getElementById("custPlace").value.trim();
+      const error = document.getElementById("errorMsg");
+
+      if (name === "" || phone === "" || place === "") {
+        error.textContent = "Please fill all the details!";
+        return;
+      }
+      if (phone.length !== 10 || isNaN(phone)) {
+        error.textContent = "Please enter a valid 10 digit phone number!";
+        return;
+      }
+
+      const total = document.getElementById("modalTotal").textContent;
+      const orderNo = Math.floor(1000 + Math.random() * 9000);   // random order number
+
+      document.getElementById("successView").innerHTML =
+        '<div class="success">' +
+          '<div class="big">🎉</div>' +
+          '<h2>Order Placed!</h2>' +
+          '<p>Thank you, <b>' + name + '</b>!</p>' +
+          '<p>Order No: <b>#' + orderNo + '</b></p>' +
+          '<p>Total amount: <b>₹' + total + '</b></p>' +
+          '<p>Your food will reach <b>you</b> in about 15 minutes.</p>' +
+          '<button id="doneBtn">Done</button>' +
+        '</div>';
+      document.getElementById("checkoutView").style.display = "none";
+      document.getElementById("successView").style.display = "block";
+      document.getElementById("doneBtn").onclick = closeModal;
+
+      // reset everything for the next order
+      for (let item in cart) { cart[item] = 0; }
+      document.querySelectorAll(".qty-box span").forEach(function (s) { s.textContent = 0; });
+      document.querySelectorAll(".item").forEach(function (r) { r.classList.remove("selected"); });
+      updateTotal();
+      document.getElementById("custName").value = "";
+      document.getElementById("custPhone").value = "";
+      document.getElementById("custPlace").value = "";
+    };
+
+    // 11) Highlight the nav link of the section you are reading
+    window.addEventListener("scroll", function () {
+      const titles = document.querySelectorAll(".section-title");
+      let current = titles[0].id;
+      titles.forEach(function (title) {
+        if (title.getBoundingClientRect().top < 120) current = title.id;
+      });
+      document.querySelectorAll("nav a").forEach(function (link) {
+        link.classList.toggle("active", link.getAttribute("href") === "#" + current);
+      });
+    });
+
+    // 12) Start the website
+    showMenu();
+  </script>
+
+</body>
+</html>
